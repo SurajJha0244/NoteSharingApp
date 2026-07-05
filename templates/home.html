@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NoteShare – Home</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6f9;
+      color: #333;
+    }
+
+    /* NAVBAR */
+    nav {
+      background: #2c3e50;
+      padding: 15px 30px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    nav .logo {
+      color: #fff;
+      font-size: 22px;
+      font-weight: bold;
+      text-decoration: none;
+    }
+
+    nav ul {
+      list-style: none;
+      display: flex;
+      gap: 20px;
+    }
+
+    nav ul a {
+      color: #ccc;
+      text-decoration: none;
+      font-size: 15px;
+    }
+
+    nav ul a:hover { color: #fff; }
+
+    /* HERO */
+    .hero {
+      background: #2c3e50;
+      color: #fff;
+      text-align: center;
+      padding: 70px 20px;
+    }
+
+    .hero h1 { font-size: 36px; margin-bottom: 12px; }
+    .hero p  { font-size: 16px; color: #bdc3c7; margin-bottom: 28px; }
+
+    .hero-buttons { display: flex; gap: 12px; justify-content: center; }
+
+    .btn {
+      padding: 11px 26px;
+      border: none;
+      border-radius: 5px;
+      font-size: 15px;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-block;
+    }
+
+    .btn-primary { background: #3498db; color: #fff; }
+    .btn-primary:hover { background: #2980b9; }
+
+    .btn-secondary { background: #fff; color: #2c3e50; }
+    .btn-secondary:hover { background: #ecf0f1; }
+
+    /* MAIN CONTENT */
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 40px 20px;
+    }
+
+    .section-title {
+      font-size: 22px;
+      font-weight: bold;
+      margin-bottom: 20px;
+      color: #2c3e50;
+    }
+
+    /* NOTES GRID */
+    .notes-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 18px;
+      margin-bottom: 50px;
+    }
+
+    .note-card {
+      background: #fff;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      padding: 18px;
+    }
+
+    .note-card .subject {
+      background: #eaf4fd;
+      color: #3498db;
+      font-size: 12px;
+      font-weight: bold;
+      padding: 3px 10px;
+      border-radius: 20px;
+      display: inline-block;
+      margin-bottom: 10px;
+    }
+
+    .note-card h3 { font-size: 15px; margin-bottom: 8px; color: #2c3e50; }
+    .note-card p  { font-size: 13px; color: #666; line-height: 1.5; }
+
+    .note-card-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid #eee;
+      font-size: 12px;
+      color: #999;
+    }
+
+    .btn-download {
+      background: #3498db;
+      color: #fff;
+      border: none;
+      padding: 6px 14px;
+      border-radius: 4px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .btn-download:hover { background: #2980b9; }
+
+    /* UPLOAD SECTION */
+    .upload-section {
+      background: #fff;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      padding: 30px;
+      margin-bottom: 50px;
+      text-align: center;
+    }
+
+    .upload-section h2 { font-size: 20px; margin-bottom: 8px; color: #2c3e50; }
+    .upload-section p  { color: #666; font-size: 14px; margin-bottom: 20px; }
+
+    .upload-form {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: center;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    .upload-form input,
+    .upload-form select {
+      padding: 10px 14px;
+      border: 1px solid #ddd;
+      border-radius: 5px;
+      font-size: 14px;
+      flex: 1;
+      min-width: 180px;
+    }
+
+    .upload-form input[type="file"] { background: #f9f9f9; }
+
+    /* SEARCH FORM */
+.search-form {
+  display: flex;
+  max-width: 560px;
+  margin: 20px auto 0;
+  border-radius: 6px;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+}
+
+.search-form input[type="text"] {
+  flex: 1;
+  padding: 12px 16px;
+  border: none;
+  font-size: 14px;
+  outline: none;
+  font-family: Arial, sans-serif;
+}
+
+.search-form button {
+  padding: 12px 22px;
+  background: #3498db;
+  color: #fff;
+  border: none;
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+  font-family: Arial, sans-serif;
+}
+
+.search-form button:hover { background: #2980b9; }
+
+/* RESULT INFO */
+.result-info {
+  max-width: 560px;
+  margin: 12px auto 0;
+  font-size: 13px;
+  color: #bdc3c7;
+}
+
+.result-info a {
+  color: #3498db;
+  text-decoration: none;
+  margin-left: 8px;
+}
+
+.result-info a:hover { text-decoration: underline; }
+
+    /* HOW IT WORKS */
+    .steps {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+      margin-bottom: 50px;
+    }
+
+    .step {
+      flex: 1;
+      min-width: 180px;
+      background: #fff;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      padding: 24px 20px;
+      text-align: center;
+    }
+
+    .step .num {
+      width: 40px; height: 40px;
+      background: #3498db;
+      color: #fff;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: bold; font-size: 16px;
+      margin: 0 auto 12px;
+    }
+
+    .step h3 { font-size: 15px; margin-bottom: 6px; color: #2c3e50; }
+    .step p  { font-size: 13px; color: #666; }
+
+    /* FOOTER */
+    footer {
+      background: #2c3e50;
+      color: #bdc3c7;
+      text-align: center;
+      padding: 20px;
+      font-size: 13px;
+    }
+
+    footer a { color: #bdc3c7; text-decoration: none; margin: 0 8px; }
+    footer a:hover { color: #fff; }
+  </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav>
+  <a href="#" class="logo">NoteShare</a>
+  <ul>
+    <li><a href="/about">About</a></li>
+    <li><a href="/contact">Contact</a></li>
+    <li><a href="/logout">Logout</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <h1>Share & Download Study Notes</h1>
+  <p>Upload your notes, help others learn, and download notes from fellow students.</p>
+  <div class="hero-buttons">
+    <a href="#notes" class="btn btn-primary">Browse Notes</a>
+    <a href="#upload" class="btn btn-secondary">Upload Notes</a>
+  </div>
+
+  <form action="{% url 'home' %}" method="GET" class="search-form">
+  <input type="text" name="q" placeholder="Search by subject e.g. Mathematics, Physics..." value="{{ request.GET.q }}">
+  <button type="submit">Search</button>
+</form>
+{% if request.GET.q %}
+<p class="result-info">
+  Results for "<b>{{ request.GET.q }}</b>" — {{ notes|length }} note(s) found.
+  <a href="/">Clear</a>
+</p>
+{% endif %}
+</div>
+
+
+<!-- MAIN -->
+<div class="container">
+
+  <!-- UPLOAD SECTION -->
+<form class="upload-form" method="POST" enctype="multipart/form-data" action="/upload/">
+ {% csrf_token %} 
+  <div class="upload-section" id="upload">
+    <h2>Upload Your Notes</h2>
+    <p>Share your study notes with students worldwide.</p>
+    <div class="upload-form">
+      <input type="text" name='title' placeholder="Note title" />
+ <select name="category" required>
+    <option value="">Select subject</option>
+
+    {% for cat in categories %}
+        <option value="{{ cat.id }}">
+            {{ cat.name }}
+        </option>
+    {% endfor %}
+</select>
+      <input type="file" name="pdf" accept=".pdf,.docx,.txt" />
+      <button type="submit" class="btn btn-primary" style="flex:0 0 auto">Upload</button>
+    </div>
+    </form>
+  </div>
+
+
+  <!-- NOTES GRID -->
+  <div id="notes" name='notes'>
+    <div class="section-title">Recently Uploaded Notes</div>
+    {% for note in notes %}
+<div class="note-card">
+    <h3>{{ note.title }}</h3>
+    <span>{{ note.category.name }}</span>
+    <a href="{{ note.pdf.url }}">Download</a>
+</div>
+{% endfor %}
+ </div>
+  <!-- HOW IT WORKS -->
+  <div class="section-title">How It Works</div>
+  <div class="steps">
+    <div class="step">
+      <div class="num">1</div>
+      <h3>Upload</h3>
+      <p>Add your note title, pick a subject, and upload your file.</p>
+    </div>
+    <div class="step">
+      <div class="num">2</div>
+      <h3>Browse</h3>
+      <p>Search or browse notes by subject from the community.</p>
+    </div>
+    <div class="step">
+      <div class="num">3</div>
+      <h3>Download</h3>
+      <p>Download any note and study at your own pace, offline.</p>
+    </div>
+  </div>
+
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <p>© 2025 NoteShare &nbsp;|&nbsp; <a href="#">Home</a> <a href="#">About</a> <a href="#">Contact</a></p>
+</footer>
+
+</body>
+</html>
