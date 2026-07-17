@@ -1,9 +1,9 @@
-from django.shortcuts import render,redirect
-from django.http import HttpResponse
+from django.shortcuts import render,redirect,get_object_or_404
+from django.http import HttpResponse,FileResponse,Http404,HttpResponseForbidden
 from .models import Note,Category,Contact
-from django.contrib.auth.models import User
-from django.contrib.auth import authenticate,login as auth_login,logout
 from django.contrib.auth.decorators import login_required
+import os
+from django.db.models import Q
 
 
 # Create your views here.
@@ -11,18 +11,25 @@ from django.contrib.auth.decorators import login_required
 def home(request):
 
     categories = Category.objects.all()
-    q = request.GET.get('q', '').strip()
+    q = request.GET.get("q", "").strip()
+
+    notes = Note.objects.filter(
+        Q(owner=request.user) | Q(is_admin_note=True)
+    )
 
     if q:
-        notes = Note.objects.filter(category__name__icontains=q).order_by('-id')
-    else:
-        notes = Note.objects.all().order_by('-id')
+        notes = notes.filter(
+            category__name__icontains=q
+        )
+
+    notes = notes.order_by("-id")
 
     return render(request, "home.html", {
         "categories": categories,
         "notes": notes,
         "q": q,
     })
+
 
 @login_required(login_url="/")
 def about(request):
@@ -50,90 +57,120 @@ def contact(request):
   return render(request,'contact.html')  
 
 
+@login_required(login_url="/")
+def upload_note(request):
+    if request.method == "POST":
+        title = request.POST.get('title')
+        category_id = request.POST.get("category")
+        pdf_file = request.FILES.get('pdf')
+
+        if not category_id:
+            return redirect("meroapp:home")
+
+        category = Category.objects.get(id=category_id)
+
+        Note.objects.create(
+            owner=request.user,      # Save the logged-in user
+            title=title,
+            category=category,
+            pdf=pdf_file,
+            is_admin_note=False      # User-uploaded note
+        )
+
+        return redirect("meroapp:home")
+
+    return render(request, "notes/home.html")
 
 
 @login_required(login_url="/")
-def upload_note(request):
-   if request.method == "POST":
-     title = request.POST.get('title')
-     category_id = request.POST.get("category")
-     pdf_file = request.FILES.get('pdf')
+def download_note(request, note_id):
+    try:
+       note=Note.objects.get(id=note_id)
+
+    except Note.DoesNotExist:
+       raise Http404("Note Not Found")
 
 
-     if not category_id:
-         return redirect("/")
+    response = FileResponse(
+        note.pdf.open("rb"),
+        as_attachment=True,
+        filename=os.path.basename(note.pdf.name)
+    )
+
+    return response
 
 
-     category = Category.objects.get(id=category_id)
+@login_required(login_url="/")
+def edit_pdf(request, note_id):
 
+    note = get_object_or_404(Note, id=note_id)
 
-     Note.objects.create(
-      title = title,
-      category = category,
-      pdf = pdf_file
-     )
-
-   return redirect('home')
-
-   return render(request,"notes/home.html")
-
-
-def login_view(request):
-
-    if request.method == "POST":
-
-        email = request.POST.get("email")
-        password = request.POST.get("password")
-
-        try:
-            user_obj = User.objects.get(email=email)
-
-            username = user_obj.username
-
-            user = authenticate(request, username=username, password=password)
-
-            if user is not None:
-                auth_login(request, user)
-                return redirect("home")
-            else:
-                return render(request, "login.html", {
-                    "error": "Invalid password"
-                })
-
-        except User.DoesNotExist:
-            return render(request, "login.html", {
-                "error": "Email not found"
-            })
-
-    return render(request, "login.html")
-  
-
-
-def register(request):
-
-    if request.method == "POST":
-
-        username = request.POST.get("username")
-        email = request.POST.get("email")
-        password = request.POST.get("password")
-
-        # check if email already exists
-        if User.objects.filter(email=email).exists():
-            return render(request, "register.html", {
-                "error": "Email already taken"
-            })
-
-        User.objects.create_user(
-            username = username,
-            email=email,
-            password=password
+    # Check ownership
+    if note.is_admin_note:
+        return HttpResponseForbidden(
+            "Admin notes cannot be edited."
         )
 
-        return redirect("/")
+    if note.owner != request.user:
+        return HttpResponseForbidden(
+            "You cannot edit this note."
+        )
 
-    return render(request, "register.html")
+    categories = Category.objects.all()
+
+    if request.method == "POST":
+
+        note.title = request.POST.get("title")
+
+        category_id = request.POST.get("category")
+        note.category = get_object_or_404(
+            Category,
+            id=category_id
+        )
+
+        if request.FILES.get("pdf"):
+            note.pdf.delete(save=False)
+            note.pdf = request.FILES["pdf"]
+
+        note.save()
+
+        return redirect("meroapp:home")
+
+    return render(request, "edit_pdf.html", {
+        "note": note,
+        "categories": categories,
+    })
 
 
-def logout_views(request):
-    logout(request)
-    return redirect("login_view")   
+
+
+@login_required(login_url="/")
+def delete_pdf(request, note_id):
+    try:
+        note = Note.objects.get(id=note_id)
+
+    except Note.DoesNotExist:
+        raise Http404("Note Not Found")
+
+
+    if note.is_admin_note:
+        return HttpResponseForbidden(
+            "Admin notes cannot be edited."
+        )
+
+    if note.owner != request.user:
+        return HttpResponseForbidden(
+            "You cannot edit this note."
+        )    
+
+    # delete PDF file
+    if note.pdf:
+        note.pdf.delete()
+
+    # delete note record
+    note.delete()
+
+    # return to notes section/home
+    return redirect("meroapp:home")
+        
+  

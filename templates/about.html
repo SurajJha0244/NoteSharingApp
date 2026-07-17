@@ -210,10 +210,9 @@
 <nav>
   <a href="home.html" class="logo">NoteShare</a>
   <ul>
-    <li><a href="/home">Home</a></li>
-    <li><a href="/about" class="active">About</a></li>
-    <li><a href="/contact">Contact</a></li>
-    <li><a href="/logout">Logout</a></li>
+    <li><a href="{% url 'meroapp:home' %}">Home</a></li>
+    <li><a href="{% url 'meroapp:about' %}"class="active">About</a></li>
+    <li><a href="{% url 'meroapp:contact' %}">Contact</a></li>
   </ul>
 </nav>
 
@@ -309,15 +308,15 @@
   <div class="cta-box">
     <h2>Ready to get started?</h2>
     <p>Browse thousands of notes or upload your own and help a fellow student today.</p>
-    <a href="/home" class="btn btn-primary">Browse Notes</a>
-    <a href="/contact" class="btn btn-secondary">Contact Us</a>
+    <a href="{% url "meroapp:home" %}" class="btn btn-primary">Browse Notes</a>
+    <a href="{% url "meroapp:contact" %}" class="btn btn-secondary">Contact Us</a>
   </div>
 
 </div>
 
 <!-- FOOTER -->
 <footer>
-  <p>© 2025 NoteShare &nbsp;|&nbsp; <a href="home.html">Home</a> <a href="about.html">About</a> <a href="contact.html">Contact</a></p>
+  <p>© 2025 NoteShare &nbsp;|&nbsp; <a href="{% url 'meroapp:home'%}">Home</a> <a href="{% url 'meroapp:about'%}">About</a> <a href="{% url 'meroapp:contact'%}">Contact</a></p>
 </footer>
 
 </body>
